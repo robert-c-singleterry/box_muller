@@ -52,19 +52,25 @@ Contains
 !
   Module Procedure Box_Muller_element
 !
-    Real(KIND=rkind), Parameter :: TwoPi = 2.0_srkind * ( 4.0_srkind * atan(1.0_srkind) )
-    Real(KIND=rkind), Save      :: u1, u2
-    Logical,          Save      :: odd=.true.
+    Real(KIND=srkind), Parameter :: TwoPi = 2.0_srkind * ( 4.0_srkind * atan(1.0_srkind) )
+    Real(KIND=srkind), Save      :: u1, u2
+    Real(KIND=srkind)            :: m, s, a
+    Logical,           Save      :: odd=.true.
+!
+    m = Real ( Mean,   srkind )
+    s = Real ( StdDev, srkind )
 !
     If ( odd ) Then
-       u1 = RND%RN()
-       u2 = RND%RN()
-       ans = Mean + ( StdDev * Sqrt ( -2.0_rkind * Log(u1) ) * Cos ( TwoPi * u2 ) )
+       u1 = Real ( RND%RN(), srkind )
+       u2 = Real ( RND%RN(), srkind )
+       a = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Cos ( TwoPi * u2 ) )
        odd = .false.
     Else
-       ans = Mean + ( StdDev * Sqrt ( -2.0_rkind * Log(u1) ) * Sin ( TwoPi * u2 ) )
+       a = m + ( s * Sqrt ( -2.0_rkind * Log(u1) ) * Sin ( TwoPi * u2 ) )
        odd = .true.
     End If
+!
+    ans = Real ( a, rkind )
 !
   End Procedure Box_Muller_element
 !
@@ -74,13 +80,19 @@ Contains
 !
   Module Procedure Box_Muller_iteration
 !
-    Real(KIND=rkind), Parameter :: TwoPi = 2.0_srkind * ( 4.0_srkind * atan(1.0_srkind) )
-    Real(KIND=rkind)            :: u1, u2
+    Real(KIND=srkind), Parameter    :: TwoPi = 2.0_srkind * ( 4.0_srkind * atan(1.0_srkind) )
+    Real(KIND=srkind)               :: u1, u2, m, s
+    Real(Kind=srkind), Dimension(2) :: a
 !
-    u1 = BMD%RND%RN()
-    u2 = BMD%RND%RN()
-    ans(1) = BMD%Mean + ( BMD%StdDev * Sqrt ( -2.0_rkind * Log(u1) ) * Cos ( TwoPi * u2 ) )
-    ans(2) = BMD%Mean + ( BMD%StdDev * Sqrt ( -2.0_rkind * Log(u1) ) * Sin ( TwoPi * u2 ) )
+    m = Real ( BMD%Mean,   srkind )
+    s = Real ( BMD%StdDev, srkind )
+!
+    u1 = Real ( BMD%RND%RN(), srkind )
+    u2 = Real ( BMD%RND%RN(), srkind )
+    a(1) = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Cos ( TwoPi * u2 ) )
+    a(2) = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Sin ( TwoPi * u2 ) )
+!
+    ans = Real ( a, rkind )
 !
   End Procedure Box_Muller_iteration
 !
