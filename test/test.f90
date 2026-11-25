@@ -2,7 +2,6 @@ Program test
 !
   Use kind_parameters_mod
   Use command_line_argument_data_mod
-  Use random_number_data_mod
   Use box_muller_data_mod
 !
   Implicit None
@@ -13,13 +12,12 @@ Program test
   Real(KIND=rkind), Allocatable, Dimension(:) :: data
 !
   Character(LEN=1024)                         :: FILE, ctest, ctol, cdata, cmean, cstddev
-  Character(LEN=128)                          :: string
+  Character(LEN=256)                          :: string
 !
   Logical                                     :: Error
 !
   Type ( Command_Line_Argument_Data )         :: CLAD
   Type ( Box_Muller_Data )                    :: BMD
-  Type ( Random_Number_Data )                 :: RND
 !
 ! Get input file name
 !
@@ -40,7 +38,7 @@ Program test
 !
 ! Create the terms of the guassian distribution with mean and stddev by array
 !
-     rdum = BMD%Box_Muller ( N, mean, stddev )
+     If ( .not. BMD%Box_Muller ( N, mean, stddev ) ) Error Stop "Box Muller Array failed"
 !
 ! Check the input versus calcualted values
 !
@@ -65,10 +63,10 @@ Program test
 !
      Allocate ( data(N) )
      Do i = 1, N
-        data(i) = BMD%Box_Muller ( RND, mean, stddev )
+        data(i) = BMD%Box_Muller ( mean, stddev )
      End Do
-!
      amean   = sum(data) / N
+!
      Do i = 1, N
         data(i) = ( data(i) - amean ) * ( data(i) - amean )
      End Do

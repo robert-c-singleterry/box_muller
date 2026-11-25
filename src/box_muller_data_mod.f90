@@ -36,39 +36,38 @@ Module box_muller_data_mod
 !
   Interface
 !
-     Module Function Box_Muller_array ( BMD, N, Mean, StdDev ) Result ( ans )
+     Module Function Box_Muller_array ( BMD, N, Mean, StdDev ) Result ( Success )
        Implicit none
        Class ( Box_Muller_Data ), Intent(inout) :: BMD
        Integer(KIND=ikind),       Intent(in)    :: N
        Real(KIND=rkind),          Intent(in)    :: Mean, StdDev
-       Real(KIND=rkind)                         :: ans
+       Logical                                  :: Success
      End Function Box_Muller_array
 !
-     Module Function Box_Muller_element ( BMD, RND, mean, stddev ) Result ( ans )
+     Module Function Box_Muller_element ( BMD, Mean, StdDev ) Result ( ans )
        Implicit none
        Class ( Box_Muller_Data ),   Intent(inout) :: BMD
-       Type ( Random_Number_Data ), Intent(inout) :: RND
-       Real(KIND=rkind),            Intent(in)    :: mean, stddev
+       Real(KIND=rkind),            Intent(in)    :: Mean, StdDev
        Real(KIND=rkind)                           :: ans
-    End Function Box_Muller_element
+     End Function Box_Muller_element
 !
      Module Function Box_Muller_iteration ( BMD ) Result ( ans )
        Implicit none
        Class ( Box_Muller_Data ), Intent(inout) :: BMD
-       Real(KIND=rkind), Dimension(2)           :: ans
-    End Function Box_Muller_iteration
+       Real(KIND=srkind), Dimension(2)          :: ans
+     End Function Box_Muller_iteration
 !
-    Module Function get_Calculated_Mean ( BMD ) Result ( ans )
+     Module Function get_Calculated_Mean ( BMD ) Result ( ans )
        Implicit none
        Class ( Box_Muller_Data ), Intent(inout) :: BMD
        Real(KIND=rkind)                         :: ans
-    End Function get_Calculated_Mean
+     End Function get_Calculated_Mean
 !
-    Module Function get_Calculated_StdDev ( BMD ) Result ( ans )
+     Module Function get_Calculated_StdDev ( BMD ) Result ( ans )
        Implicit none
        Class ( Box_Muller_Data ), Intent(inout) :: BMD
        Real(KIND=rkind)                         :: ans
-    End Function get_Calculated_StdDev
+     End Function get_Calculated_StdDev
 !
   End Interface
 !
