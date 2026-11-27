@@ -26,7 +26,7 @@ Contains
            a = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Cos ( TwoPi * u2 ) )
            odd = .false.
         Else
-           a = m + ( s * Sqrt ( -2.0_rkind * Log(u1) ) * Sin ( TwoPi * u2 ) )
+           a = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Sin ( TwoPi * u2 ) )
            odd = .true.
         End If
 !
