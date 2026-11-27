@@ -36,24 +36,27 @@ Module box_muller_data_mod
 !
   Interface
 !
-     Module Function Box_Muller_array ( BMD, N, Mean, StdDev ) Result ( Success )
+     Module Function Box_Muller_element ( BMD, Mean, StdDev, RND_debug, BMD_debug ) Result ( ans )
+       Implicit none
+       Class ( Box_Muller_Data ), Intent(inout) :: BMD
+       Real(KIND=rkind),          Intent(in)    :: Mean, StdDev
+       Logical, Optional,         Intent(in)    :: RND_debug, BMD_debug
+       Real(KIND=rkind)                         :: ans
+     End Function Box_Muller_element
+!
+     Module Function Box_Muller_array ( BMD, N, Mean, StdDev, RND_debug, BMD_debug ) Result ( Success )
        Implicit none
        Class ( Box_Muller_Data ), Intent(inout) :: BMD
        Integer(KIND=ikind),       Intent(in)    :: N
        Real(KIND=rkind),          Intent(in)    :: Mean, StdDev
+       Logical, Optional,         Intent(in)    :: RND_debug, BMD_debug
        Logical                                  :: Success
      End Function Box_Muller_array
 !
-     Module Function Box_Muller_element ( BMD, Mean, StdDev ) Result ( ans )
-       Implicit none
-       Class ( Box_Muller_Data ),   Intent(inout) :: BMD
-       Real(KIND=rkind),            Intent(in)    :: Mean, StdDev
-       Real(KIND=rkind)                           :: ans
-     End Function Box_Muller_element
-!
-     Module Function Box_Muller_iteration ( BMD ) Result ( ans )
+     Module Function Box_Muller_iteration ( BMD, RND_debug, BMD_debug ) Result ( ans )
        Implicit none
        Class ( Box_Muller_Data ), Intent(inout) :: BMD
+       Logical,                   Intent(in)    :: RND_debug, BMD_debug
        Real(KIND=srkind), Dimension(2)          :: ans
      End Function Box_Muller_iteration
 !

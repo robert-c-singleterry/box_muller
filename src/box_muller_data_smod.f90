@@ -13,7 +13,20 @@ Contains
      Real(KIND=srkind), Parameter :: TwoPi = 2.0_srkind * ( 4.0_srkind * atan(1.0_srkind) )
      Real(KIND=srkind), Save      :: u1, u2
      Real(KIND=srkind)            :: m, s, a
+     Logical                      :: RND_yes, BMD_yes
      Logical,           Save      :: odd=.true.
+!
+     If ( Present(RND_debug) ) Then
+        RND_yes = RND_debug
+     Else
+        RND_yes = .false.
+     End If
+!
+     If ( Present(BMD_debug) ) Then
+        BMD_yes = BMD_debug
+     Else
+        BMD_yes = .false.
+     End If
 !
      If ( BMD%RND%get_RN_Init() ) Then
 !
@@ -21,8 +34,8 @@ Contains
         s = Real ( StdDev, srkind )
 !
         If ( odd ) Then
-           u1 = BMD%RND%RNQ()
-           u2 = BMD%RND%RNQ()
+           u1 = BMD%RND%RNQ(debug=RND_yes)
+           u2 = BMD%RND%RNQ(debug=RND_yes)
            a = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Cos ( TwoPi * u2 ) )
            odd = .false.
         Else
@@ -31,6 +44,7 @@ Contains
         End If
 !
         ans = Real ( a, rkind )
+        If ( BMD_yes ) Write ( *, '(a,1pe14.7,a,1pe14.7,a,1pe26.16)' ) 'Box_Muller_element: random number about mean (', Mean, ') and StdDev (', StdDev, ') and 16 digit random number = ', ans
 !
      Else
 !
@@ -53,7 +67,20 @@ Contains
      Real(KIND=srkind),              Dimension(2) :: temp
      Real(KIND=srkind), Allocatable, Dimension(:) :: Data
      Character(LEN=1024)                          :: cN, string
+     Logical                                      :: RND_yes, BMD_yes
      Type ( Statistical_Data )                    :: SD
+!
+     If ( Present(RND_debug) ) Then
+        RND_yes = RND_debug
+     Else
+        RND_yes = .false.
+     End If
+!
+     If ( Present(BMD_debug) ) Then
+        BMD_yes = BMD_debug
+     Else
+        BMD_yes = .false.
+     End If
 !
      If ( mod(N,2_ikind) .ne. 0_ikind ) Then
         Write ( cN, * ) N
@@ -63,14 +90,14 @@ Contains
 !
      Allocate ( Data(N) )
 !
-     temp(1) = BMD%RND%RNQ ( Seed )
+     temp(1) = BMD%RND%RNQ ( seed=Seed, debug=RND_yes )
 !
      BMD%Mean   = Mean
      BMD%StdDev = StdDev
 !
      If ( BMD%RND%get_RN_Init() ) Then
-        Do iter = 1, N, 2
-           temp = BMD%Box_Muller_iteration ( )
+        Do iter = 1, N-1, 2
+           temp = BMD%Box_Muller_iteration ( RND_yes, BMD_yes )
            Data(iter  ) = temp(1)
            Data(iter+1) = temp(2)
         End Do
@@ -101,10 +128,14 @@ Contains
     m = Real ( BMD%Mean,   srkind )
     s = Real ( BMD%StdDev, srkind )
 !
-    u1 = BMD%RND%RNQ()
-    u2 = BMD%RND%RNQ()
+    u1 = BMD%RND%RNQ(debug=RND_debug)
+    u2 = BMD%RND%RNQ(debug=RND_debug)
     ans(1) = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Cos ( TwoPi * u2 ) )
     ans(2) = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Sin ( TwoPi * u2 ) )
+    If ( BMD_debug ) Then
+       Write ( *, '(a,1pe14.7,a,1pe14.7,a,1pe26.16)' ) 'Box_Muller_iteration: random number 1 about mean (', m, ') and StdDev (', s, ') and 16 digit random number = ', ans(1)
+       Write ( *, '(a,1pe14.7,a,1pe14.7,a,1pe26.16)' ) 'Box_Muller_iteration: random number 2 about mean (', m, ') and StdDev (', s, ') and 16 digit random number = ', ans(2)
+    End If
 !
   End Procedure Box_Muller_iteration
 !
