@@ -11,8 +11,12 @@ Contains
   Module Procedure Box_Muller_element
 !
      Real(KIND=srkind), Parameter :: TwoPi = 2.0_srkind * ( 4.0_srkind * atan(1.0_srkind) )
+!
+     Integer(KIND=sikind)         :: Seed = 987654321098_sikind
+!
      Real(KIND=srkind), Save      :: u1, u2
      Real(KIND=srkind)            :: m, s, a
+!
      Logical                      :: RND_yes, BMD_yes
      Logical,           Save      :: odd=.true.
 !
@@ -28,29 +32,25 @@ Contains
         BMD_yes = .false.
      End If
 !
-     If ( BMD%RND%get_RN_Init() ) Then
-!
-        m = Real ( Mean,   srkind )
-        s = Real ( StdDev, srkind )
-!
-        If ( odd ) Then
-           u1 = BMD%RND%RNQ(debug=RND_yes)
-           u2 = BMD%RND%RNQ(debug=RND_yes)
-           a = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Cos ( TwoPi * u2 ) )
-           odd = .false.
-        Else
-           a = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Sin ( TwoPi * u2 ) )
-           odd = .true.
-        End If
-!
-        ans = Real ( a, rkind )
-        If ( BMD_yes ) Write ( *, '(a,1pe14.7,a,1pe14.7,a,1pe26.16)' ) 'Box_Muller_element: random number about mean (', Mean, ') and StdDev (', StdDev, ') and 16 digit random number = ', ans
-!
-     Else
-!
-        Error Stop "Box_Muller_element: Random Number Generator has not been initialized"
-!
+     If ( .not. BMD%RND%get_RN_Init() ) Then
+        u1 = BMD%RND%RNQ ( seed=Seed, debug=RND_yes )
      End If
+!
+     m = Real ( Mean,   srkind )
+     s = Real ( StdDev, srkind )
+!
+     If ( odd ) Then
+        u1 = BMD%RND%RNQ(debug=RND_yes)
+        u2 = BMD%RND%RNQ(debug=RND_yes)
+        a = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Cos ( TwoPi * u2 ) )
+        odd = .false.
+     Else
+        a = m + ( s * Sqrt ( -2.0_srkind * Log(u1) ) * Sin ( TwoPi * u2 ) )
+        odd = .true.
+     End If
+!
+     ans = Real ( a, rkind )
+     If ( BMD_yes ) Write ( *, '(a,1pe14.7,a,1pe14.7,a,1pe26.16)' ) 'Box_Muller_element: random number about mean (', Mean, ') and StdDev (', StdDev, ') and 16 digit random number = ', ans
 !
   End Procedure Box_Muller_element
 !
@@ -64,10 +64,14 @@ Contains
 !
      Integer(KIND=ikind)                          :: iter
      Integer(KIND=sikind)                         :: Seed = 987654321098_sikind
+!
      Real(KIND=srkind),              Dimension(2) :: temp
      Real(KIND=srkind), Allocatable, Dimension(:) :: Data
+!
      Character(LEN=1024)                          :: cN, string
+!
      Logical                                      :: RND_yes, BMD_yes
+!
      Type ( Statistical_Data )                    :: SD
 !
      If ( Present(RND_debug) ) Then
@@ -102,7 +106,7 @@ Contains
            Data(iter+1) = temp(2)
         End Do
      Else
-        Error Stop "Box_Muller_element: Random Number Generator has not been initialized"
+        Error Stop "Box_Muller_element: Something horribly wrong, rnd initialized but flag is false"
      End If
 !
      Call SD%set_data ( Real ( Data, rkind ) )
