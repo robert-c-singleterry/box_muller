@@ -24,6 +24,8 @@ Public functions:
    * Results - rkind: the calculated mean of the data over N
 - get_Calculated_StdDev()
    * Results - rkind: the calculated standard devistion of the data over N
+- Box_Muller_Reset()
+   * Result - logical: .true. if successful and .flase. if not
 
 Public subroutines:
 - none
@@ -41,22 +43,20 @@ Integer(KIND=ikind)      :: i, N
 Real(KIND=rkind)         :: ans, mean, stddev, tol=1.0E-4_rkind
 Type ( Box_Muller_Data ) :: BMD
 !
-N = 100000000
+N      = 100000000
 mean   = 1.0_rkind
-stddev = 0.5_rkind0
+stddev = 0.5_rkind
 !
-Call BMD%Box_Muller ( N, mean, stddev )
+iF ( .not. BMD%Box_Muller ( N, mean, stddev ) ) Error Stop "Box_Muller failed"
 !
-If ( abs ( BMD%get_Calculated_Mean  () - mean   ) .gt. tol ) Then
-   Print *, 'An error occured'
-End If
-If ( abs ( BMD%get_Calculated_StdDev() - stddev ) .gt. tol ) Then
-   Print *, 'An error occured'
-End If
+If ( .not. ( abs ( BMD%get_Calculated_Mean  () - mean   ) .gt. tol ) ) Error Stop "Calculated mean   is not within tolerance of the input mean  "
+If ( .not. ( abs ( BMD%get_Calculated_StdDev() - stddev ) .gt. tol ) ) Error Stop "Calculated stddev is not within tolerance of the input stddev"
+!
+If ( .not. BMD%Box_Muller_Reset() ) Error Stop "Box_Muller_Reset failed"
 !
 Do i = 1, N
    ans = BMD%Box_Muller ( mean, stddev )
-End Do
+End Do 
 ```
 
 # Called Objects
