@@ -26,6 +26,7 @@ Module box_muller_data_mod
 !
     Procedure, Private ::               Box_Muller_element, Box_Muller_array
     Generic,   Public  :: Box_Muller => Box_Muller_element, Box_Muller_array
+    Procedure, Public  :: Box_Muller_Reset
 !
     Procedure, Private :: Box_Muller_iteration
 !
@@ -52,6 +53,12 @@ Module box_muller_data_mod
        Logical, Optional,         Intent(in)    :: RND_debug, BMD_debug
        Logical                                  :: Success
      End Function Box_Muller_array
+!
+     Module Function Box_Muller_Reset ( BMD ) Result ( Success )
+       Implicit none
+       Class ( Box_Muller_Data ), Intent(inout) :: BMD
+       Logical                                  :: Success
+     End Function Box_Muller_Reset
 !
      Module Function Box_Muller_iteration ( BMD, RND_debug, BMD_debug ) Result ( ans )
        Implicit none

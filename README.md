@@ -71,4 +71,6 @@ No extra testing is performed.
 
 # Left to do
 
-- none
+1. AVX
+2. Do Concurrent
+3. OpenMP/OpenMPI

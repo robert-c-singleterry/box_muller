@@ -1,1 +1,5 @@
+Performing the array   Box Muller algorithm: N,mean,stddev =  100000000  1.000000000000000E+00  5.000000000000000E-01 to a tolerance of  1.000000000000000E-03
+Performing the element Box Muller algorithm: N,mean,stddev =  100000000  1.000000000000000E+00  5.000000000000000E-01 to a tolerance of  1.000000000000000E-03
+Performing the array   Box Muller algorithm: N,mean,stddev =  100000000  1.000000000000000E+02  1.000000000000000E-04 to a tolerance of  1.000000000000000E-03
+Performing the element Box Muller algorithm: N,mean,stddev =  100000000  1.000000000000000E+02  1.000000000000000E-04 to a tolerance of  1.000000000000000E-03
  Test passed.

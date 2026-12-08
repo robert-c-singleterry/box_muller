@@ -36,6 +36,10 @@ Program test
 !
      Read ( unit=LU, fmt=* ) mean, stddev, N, tol
 !
+! Tell the user what is going on
+!
+     Write ( *, '(a,i10,2(1x,1pe22.15),a,1pe22.15)' ) 'Performing the array   Box Muller algorithm: N,mean,stddev = ', N, mean, stddev, ' to a tolerance of ', tol
+!
 ! Create the terms of the guassian distribution with mean and stddev by array
 !
      If ( .not. BMD%Box_Muller ( N, mean, stddev ) ) Error Stop "Box Muller Array failed"
@@ -58,6 +62,14 @@ Program test
         string = 'Std Dev check failed for array test ' // trim(ctest) // ' at a tolerance of ' // trim(ctol) // ' with values of (mean,cmean) = ' // trim(cstddev) // ' ' // trim(cdata)
         Error Stop string
      End If
+!
+! Reset BMD
+!
+     If ( .not. BMD%Box_Muller_Reset() ) Error Stop "Box Muller Reset Failed"
+!
+! Tell the user what is going on
+!
+     Write ( *, '(a,i10,2(1x,1pe22.15),a,1pe22.15)' ) 'Performing the element Box Muller algorithm: N,mean,stddev = ', N, mean, stddev, ' to a tolerance of ', tol
 !
 ! Create the terms of the guassian distribution with mean and stddev by element
 !
@@ -92,6 +104,10 @@ Program test
      End If
 !
      Deallocate ( data )
+!
+! Reset BMD
+!
+     If ( .not. BMD%Box_Muller_Reset() ) Error Stop "Box Muller Reset Failed"
 !
 ! End of loop over the number of tests
 !
