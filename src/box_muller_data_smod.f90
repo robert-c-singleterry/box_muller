@@ -105,10 +105,10 @@ Contains
         Data(iter+1) = temp(2)
      End Do
 !
-     Call SD%set_data ( Real ( Data, rkind ) )
+     If ( .not. SD%set_data ( Real ( Data, rkind ) ) ) Error Stop "Box_Muller_array: SD%set_data failed"
      BMD%Cal_Mean   = SD%get_mean()
      BMD%Cal_StdDev = SD%get_std_dev()
-     Call SD%clear_data()
+     If ( .not. SD%clear_data() ) Error Stop "Box_Muller_array: SD%clear_data failed"
 !
      Deallocate ( Data )
 !
