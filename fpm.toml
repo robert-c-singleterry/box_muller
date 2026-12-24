@@ -11,10 +11,10 @@ source-dir = "test"
 main = "test.f90"
 
 [dependencies]
-kind_parameters  = { git = "git@gitlab.com:robert.singleterry-group/kind_parameters.git"  }
-my_random_number = { git = "git@gitlab.com:robert.singleterry-group/my_random_number.git" }
-statistics       = { git = "git@gitlab.com:robert.singleterry-group/statistics.git"        }
+kind_parameters  = { git = "git@gitlab.com:robert.singleterry-group/kind_parameters.git"   }
+my_random_number = { git = "git@gitlab.com:robert.singleterry-group/my_random_number.git"  }
 
 
 [dev-dependencies]
-cla              = { git = "git@gitlab.com:robert.singleterry-group/cla.git"              }
+cla              = { git = "git@gitlab.com:robert.singleterry-group/cla.git"               }
+statistics       = { git = "git@gitlab.com:robert.singleterry-group/statistics.git"        }

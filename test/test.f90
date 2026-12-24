@@ -2,124 +2,161 @@ Program test
 !
   Use kind_parameters_mod
   Use command_line_argument_data_mod
+  Use statistical_data_mod
+!
   Use box_muller_data_mod
 !
   Implicit None
 !
-  Integer(KIND=ikind)                         :: N, i, j, num, LU
+  Integer(KIND=ikind)                         :: N, i, j, num, LU, seed
 !
-  Real(KIND=rkind)                            :: mean, stddev, tol, amean, astddev, rdum
-  Real(KIND=rkind), Allocatable, Dimension(:) :: data
+  Real(KIND=rkind)                            :: mean, stddev, tol, amean, astddev, emean, estddev, eatol=1.0e-15_rkind
+  Real(KIND=rkind), Allocatable, Dimension(:) :: adata, edata
+  Real(KIND=rkind),              Dimension(2) :: temp
 !
-  Character(LEN=1024)                         :: FILE, ctest, ctol, cdata, cmean, cstddev
-  Character(LEN=256)                          :: string
-!
-  Logical                                     :: Error
+  Character(LEN=1024)                         :: FILE
 !
   Type ( Command_Line_Argument_Data )         :: CLAD
+  Type ( Statistical_Data )                   :: SD
   Type ( Box_Muller_Data )                    :: BMD
 !
+!****************************************************************************************************
 ! Get input file name
+!****************************************************************************************************
 !
-  Error = CLAD%Command_Line_Argument ( 1, FILE )
+  If ( CLAD%Command_Line_Argument ( 1, FILE ) ) Error Stop "Command_Line_Argument failed"
+  If ( CLAD%get_LEN() .eq. 0 ) Then
+     Error Stop "$ fpm test -- <filename for data>"
+  End If
 !
-! Read the number of tests
+!****************************************************************************************************
+! Open the file and read the number of tests
+!****************************************************************************************************
 !
   Open ( newunit=LU, file=FILE, status='old' )
   Read ( unit=LU, fmt=* ) num
 !
+!****************************************************************************************************
 ! Loop over the number of tests
+!****************************************************************************************************
 !
   Do j = 1, num
 !
+!****************************************************************************************************
 ! Read the mean and std dev and tolerance
+!****************************************************************************************************
 !
-     Read ( unit=LU, fmt=* ) mean, stddev, N, tol
+     Read ( unit=LU, fmt=* ) mean, stddev, N, seed, tol
 !
+!****************************************************************************************************
+! Check that N is less then HUGE(1_ikind)
+!****************************************************************************************************
+!
+     If ( N .gt. Huge(1_ikind) ) Error Stop "N is larger than the maximum ikind value"
+!
+!****************************************************************************************************
+! Check that N is even
+!****************************************************************************************************
+!
+     If ( mod ( N, 2_ikind ) .ne. 0_ikind ) Error Stop "N is not even"
+!
+!****************************************************************************************************
 ! Tell the user what is going on
+!****************************************************************************************************
 !
-     Write ( *, '(a,i10,2(1x,1pe22.15),a,1pe22.15)' ) 'Performing the array   Box Muller algorithm: N,mean,stddev = ', N, mean, stddev, ' to a tolerance of ', tol
+     Write ( *, '(a,i10,2(1x,1pe22.15),1x,i15,a,1pe22.15)' ) 'Performing the array   Box Muller algorithm: N,mean,stddev,seed = ', N, mean, stddev, seed, ' to a tolerance of ', tol
 !
+!****************************************************************************************************
+! Set the Box Muller seed
+!****************************************************************************************************
+!
+     If ( .not. BMD%Box_Muller_seed ( seed ) ) Error Stop "setting seed failed"
+!
+!****************************************************************************************************
 ! Create the terms of the guassian distribution with mean and stddev by array
+!****************************************************************************************************
 !
-     If ( .not. BMD%Box_Muller ( N, mean, stddev ) ) Error Stop "Box Muller Array failed"
+     adata = BMD%Box_Muller ( N, mean, stddev )
 !
-! Check the input versus calcualted values
+!****************************************************************************************************
+! Get the statistical mean and std_Dev
+!****************************************************************************************************
 !
-     If ( absolute ( BMD%get_Calculated_Mean(),   mean,   tol ) ) Then
-        Write ( ctest,  '(i0)'      ) j
-        Write ( ctol,   '(1pe14.7)' ) tol
-        Write ( cmean,  '(1pe14.7)' ) mean
-        Write ( cdata,  '(1pe14.7)' ) BMD%get_Calculated_Mean()
-        string = 'Mean check failed for array test ' // trim(ctest) // ' at a tolerance of ' // trim(ctol) // ' with values of (mean,cmean) = ' // trim(cmean) // ' ' // trim(cdata)
-        Error Stop string
-     End If
-     If ( absolute ( BMD%get_Calculated_StdDev(), stddev, tol ) ) Then
-        Write ( ctest,   '(i0)'      ) j
-        Write ( ctol,    '(1pe14.7)' ) tol
-        Write ( cstddev, '(1pe14.7)' ) stddev
-        Write ( cdata,   '(1pe14.7)' ) BMD%get_Calculated_StdDev()
-        string = 'Std Dev check failed for array test ' // trim(ctest) // ' at a tolerance of ' // trim(ctol) // ' with values of (mean,cmean) = ' // trim(cstddev) // ' ' // trim(cdata)
-        Error Stop string
-     End If
+     If ( .not. SD%set_Data ( adata )       ) Error Stop "set_Data failed"
+     amean   = SD%get_Mean   ()
+     astddev = SD%get_Std_Dev()
+     If ( absolute ( amean,   mean,   tol ) ) Error Stop "Mean test failed"
+     If ( absolute ( astddev, stddev, tol ) ) Error Stop "Standard Deviation test failed"
+     If ( .not. SD%clear_Data()             ) Error Stop "clear_Data failed"
 !
-! Reset BMD
-!
-     If ( .not. BMD%Box_Muller_Reset() ) Error Stop "Box Muller Reset Failed"
-!
+!****************************************************************************************************
 ! Tell the user what is going on
+!****************************************************************************************************
 !
-     Write ( *, '(a,i10,2(1x,1pe22.15),a,1pe22.15)' ) 'Performing the element Box Muller algorithm: N,mean,stddev = ', N, mean, stddev, ' to a tolerance of ', tol
+     Write ( *, '(a,i10,2(1x,1pe22.15),1x,i15,a,1pe22.15)' ) 'Performing the element Box Muller algorithm: N,mean,stddev,seed = ', N, mean, stddev, seed, ' to a tolerance of ', tol
 !
+!****************************************************************************************************
+! Set the Box Muller seed
+!****************************************************************************************************
+!
+     If ( .not. BMD%Box_Muller_seed ( seed ) ) Error Stop "setting seed failed"
+!
+!****************************************************************************************************
 ! Create the terms of the guassian distribution with mean and stddev by element
+!****************************************************************************************************
 !
-     Allocate ( data(N) )
-     Do i = 1, N
-        data(i) = BMD%Box_Muller ( mean, stddev )
+     Allocate ( edata(N) )
+     Do Concurrent ( i = 1:N:2 ) Default ( none ) &
+          Local ( temp )                          &
+          Shared ( mean, stddev, edata )
+        temp = BMD%Box_Muller ( mean, stddev, i )
+        edata(i)   = temp(1)
+        edata(i+1) = temp(2)
      End Do
-     amean   = sum(data) / N
 !
-     Do i = 1, N
-        data(i) = ( data(i) - amean ) * ( data(i) - amean )
-     End Do
-     astddev = sqrt ( sum(data) / N )
+!****************************************************************************************************
+! Get the statistical mean and std_Dev
+!****************************************************************************************************
 !
-! Check the input versus calcualted values
+     If ( .not. SD%set_Data ( edata )       ) Error Stop "set_Data failed"
+     emean   = SD%get_Mean   ()
+     estddev = SD%get_Std_Dev()
+     If ( absolute ( emean,   mean,   tol ) ) Error Stop "Mean test failed"
+     If ( absolute ( estddev, stddev, tol ) ) Error Stop "Standard Deviation test failed"
+     If ( .not. SD%clear_Data()             ) Error Stop "clear_Data failed"
 !
-     If ( absolute ( amean,   mean,   tol ) ) Then
-        Write ( ctest,  '(i0)'      ) j
-        Write ( ctol,   '(1pe14.7)' ) tol
-        Write ( cmean,  '(1pe14.7)' ) mean
-        Write ( cdata,  '(1pe14.7)' ) amean
-        string = 'Mean check failed for element test ' // trim(ctest) // ' at a tolerance of ' // trim(ctol) // ' with values of (mean,cmean) = ' // trim(cmean) // ' ' // trim(cdata)
-        Error Stop string
-     End If
-     If ( absolute ( astddev, stddev, tol ) ) Then
-        Write ( ctest,   '(i0)'      ) j
-        Write ( ctol,    '(1pe14.7)' ) tol
-        Write ( cstddev, '(1pe14.7)' ) stddev
-        Write ( cdata,   '(1pe14.7)' ) astddev
-        string = 'Std Dev check failed for element test ' // trim(ctest) // ' at a tolerance of ' // trim(ctol) // ' with values of (mean,cmean) = ' // trim(cstddev) // ' ' // trim(cdata)
-        Error Stop string
-     End If
+!****************************************************************************************************
+! Deallocate memory
+!****************************************************************************************************
 !
-     Deallocate ( data )
+     Deallocate ( adata, edata )
 !
-! Reset BMD
+!****************************************************************************************************
+! Check the edata and adata mean and standard deviation
+!****************************************************************************************************
 !
-     If ( .not. BMD%Box_Muller_Reset() ) Error Stop "Box Muller Reset Failed"
+     If ( absolute ( amean,   emean,   eatol ) ) Error Stop "Array and Element means are not the same"
+     If ( absolute ( astddev, estddev, eatol ) ) Error Stop "Array and Element std devs are not the same"
 !
+!****************************************************************************************************
 ! End of loop over the number of tests
+!****************************************************************************************************
 !
   End Do
 !
+!****************************************************************************************************
 ! Close the input file
+!****************************************************************************************************
 !
   Close ( unit=LU )
 !
+!****************************************************************************************************
 ! Test Passed
+!****************************************************************************************************
 !
   Print *, 'Test passed.'
+!
+!====================================================================================================
 !
 Contains
 !
