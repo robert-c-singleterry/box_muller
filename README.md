@@ -63,7 +63,6 @@ End Do
 
 - kind_parameters_mod
 - random_number_data_mod
-- statistics_data_mod
 
 # Testing
 
